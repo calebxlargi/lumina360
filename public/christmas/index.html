@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-MY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4b0814">
+  <title>A Christmas Blessing | Lumina 3Sixty</title>
+  <meta name="description" content="A Christmas card for you and your loved ones, with gratitude from all of us at Lumina 3Sixty.">
+  <link rel="canonical" href="https://www.lumina3sixty.com/christmas/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lumina 3Sixty">
+  <meta property="og:url" content="https://www.lumina3sixty.com/christmas/">
+  <meta property="og:title" content="A Christmas Blessing from Lumina 3Sixty">
+  <meta property="og:description" content="Open your Christmas card for a message from all of us at Lumina 3Sixty.">
+  <meta property="og:image" content="https://www.lumina3sixty.com/christmas/assets/card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A golden star shines over the Magi on their journey to Bethlehem.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="card.css">
+  <script defer src="chimes.js"></script>
+  <script defer src="card.js"></script>
+</head>
+<body>
+  <main class="card" id="card">
+    <div class="dawn" aria-hidden="true"></div>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="land" aria-hidden="true">
+      <div class="horizon">
+        <div class="west"></div><div class="east"></div>
+      </div>
+      <div class="stable"><img src="assets/nativity.webp" alt="" width="768" height="512"></div>
+    </div>
+    <header>
+      <a class="brand" href="https://www.lumina3sixty.com/" aria-label="Lumina 3Sixty home">
+        <img src="assets/lumina.svg" width="820" height="205" alt="Lumina 3Sixty">
+      </a>
+      <div class="controls">
+        <button class="replay" id="replay" type="button" aria-label="Return to cover" title="Return to cover" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 4.5v6h6M4 10a8.2 8.2 0 1 1 .8 6"/>
+          </svg>
+        </button>
+        <button class="music" id="music" type="button" aria-pressed="true" aria-label="Background music" title="Mute music" hidden>
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M2 8v4"/><path d="M6 5v10"/><path d="M10 2v16"/><path d="M14 6v8"/><path d="M18 8v4"/>
+          </svg>
+          <span>Music on</span>
+        </button>
+      </div>
+    </header>
+    <div class="star" aria-hidden="true">
+      <div class="halo"></div>
+      <canvas id="jewel" width="560" height="560"></canvas>
+    </div>
+    <div class="cover" hidden>
+      <h1>A Christmas <em>Blessing</em></h1>
+      <button class="open" id="open" type="button" aria-controls="greeting">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="2" y="4.5" width="20" height="15" rx="2"/>
+          <path d="m3 6 7.65 6.18q1.35 1.08 2.7 0L21 6"/>
+        </svg>
+        Open greeting
+      </button>
+    </div>
+    <section class="greeting" id="greeting" aria-labelledby="title" tabindex="-1">
+      <h2 id="title">Merry Christmas <em><span>&amp;</span> Happy New Year</em></h2>
+      <p>May the joy of Christ’s birth fill your home with peace<br class="wide"> and bring you hope for the year ahead.</p>
+      <p class="signature">With gratitude from Lumina 3Sixty</p>
+    </section>
+  </main>
+</body>
+</html>
