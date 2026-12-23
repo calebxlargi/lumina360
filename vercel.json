@@ -5,6 +5,16 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/sisma-ai/",
+      "destination": "/sisma-auto/22-23-dec-2026/ai-for-everyday-work/",
+      "permanent": true
+    },
+    {
+      "source": "/sisma-ai/:path*",
+      "destination": "/sisma-auto/22-23-dec-2026/ai-for-everyday-work/:path*",
+      "permanent": true
+    },
+    {
       "source": "/case-studies/phd-grant-interviews/",
       "destination": "/case-studies/phd-career-development/",
       "permanent": true
