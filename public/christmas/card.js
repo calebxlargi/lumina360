@@ -16,8 +16,67 @@
   const clamp = n => Math.max(0, Math.min(1, n));
   const ease = n => { n = clamp(n); return n*n*(3-2*n); };
   const pointer = { x: 0, y: 0, toX: 0, toY: 0 };
+  const orientationAPI = window.DeviceOrientationEvent;
+  const canTilt = window.isSecureContext && !!orientationAPI &&
+    (navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches);
+  const tilt = { x: 0, y: 0, origin: null };
+  let permission = 'unavailable';
+  if (canTilt) permission = typeof orientationAPI.requestPermission === 'function' ? 'prompt' : 'granted';
+  let pointing = false;
   let width, height, frame, last = 0, openedAt = null;
   let sound = true, soundRequest = 0;
+
+  function resetTilt() {
+    tilt.origin = null;
+    tilt.x = tilt.y = 0;
+  }
+
+  // Ignore hand tremor. A tilt of about 17 degrees reaches full travel.
+  const travel = value => Math.sign(value)*clamp((Math.abs(value)-.009)/.28);
+
+  function followTilt({alpha, beta, gamma}) {
+    if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+    const angle = screen.orientation?.angle ?? window.orientation ?? 0;
+    const rad = Math.PI / 180;
+    const a = Number.isFinite(alpha) ? alpha * rad : 0;
+    const b = beta * rad, g = gamma * rad;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const cb = Math.cos(b), sb = Math.sin(b);
+    const cg = Math.cos(g), sg = Math.sin(g);
+
+    // Device orientation uses Z-X-Y rotations. Project the screen normal onto
+    // the original screen axes so an upright phone and angle wrap work too.
+    const nx = ca*sg + sa*sb*cg, ny = sa*sg - ca*sb*cg, nz = cb*cg;
+    if (!tilt.origin || tilt.origin.angle !== angle) {
+      tilt.origin = {
+        angle, cos: Math.cos(angle*rad), sin: Math.sin(angle*rad),
+        right: [ca*cg - sa*sb*sg, sa*cg + ca*sb*sg, -cb*sg],
+        down: [sa*cb, -ca*cb, -sb]
+      };
+    }
+    const {right, down, cos, sin} = tilt.origin;
+    const x = nx*right[0] + ny*right[1] + nz*right[2];
+    const y = nx*down[0] + ny*down[1] + nz*down[2];
+    tilt.x = travel(x*cos + y*sin);
+    tilt.y = travel(y*cos - x*sin);
+  }
+
+  function syncTilt() {
+    resetTilt();
+    window.removeEventListener('deviceorientation', followTilt);
+    if (permission === 'granted' && !reduced.matches && !document.hidden) {
+      window.addEventListener('deviceorientation', followTilt, {passive:true});
+    }
+  }
+
+  async function requestTilt() {
+    try {
+      permission = await orientationAPI.requestPermission();
+    } catch {
+      permission = 'denied';
+    }
+    syncTilt();
+  }
 
   function setSound(on) {
     sound = on;
@@ -39,8 +98,21 @@
     }
   }
 
-  function openCard() {
-    if (openedAt !== null) return;
+  async function openCard() {
+    if (openedAt !== null || permission === 'asking') return;
+    if (permission === 'prompt' && !reduced.matches) {
+      permission = 'asking';
+      // Unlock audio on the same tap, but let the permission sheet close
+      // before playing the reveal. A stalled webview must not trap the card.
+      if (sound) window.chimes?.enable();
+      let timeout;
+      const fallback = new Promise(done => { timeout = setTimeout(done, 8000); });
+      await Promise.race([requestTilt(), fallback]);
+      clearTimeout(timeout);
+      if (permission === 'asking') permission = 'unavailable';
+    }
+    // Re-centre if the phone has been picked up since loading the cover.
+    if (Math.abs(tilt.x) === 1 || Math.abs(tilt.y) === 1) resetTilt();
     openedAt = performance.now();
     cover.inert = true;
     cover.setAttribute('aria-hidden', 'true');
@@ -245,10 +317,12 @@
     last=now;
     const elapsed=openedAt===null ? 0 : still ? 4 : Math.max(0,(now-openedAt)/1000);
     const t=still ? 0 : now/1000;
-    for (const axis of ['x','y']) {
-      const target=pointer[axis==='x'?'toX':'toY'];
-      pointer[axis]=still ? 0 : target+(pointer[axis]-target)*Math.exp(-7*delta);
-    }
+    const sensor = tilt.origin && !pointing;
+    const tx = sensor ? tilt.x : pointer.toX;
+    const ty = sensor ? tilt.y : pointer.toY;
+    const blend = 1 - Math.exp(-(sensor ? 11 : 7)*delta);
+    pointer.x = still ? 0 : pointer.x + (tx-pointer.x)*blend;
+    pointer.y = still ? 0 : pointer.y + (ty-pointer.y)*blend;
     const x=pointer.x, y=pointer.y;
     card.style.setProperty('--x', x.toFixed(3));
     card.style.setProperty('--y', y.toFixed(3));
@@ -273,15 +347,24 @@
   }
 
   card.addEventListener('pointermove', e => {
-    pointer.toX=2*e.clientX/width-1;
-    pointer.toY=2*(e.clientY+window.scrollY)/height-1;
+    pointing=true;
+    pointer.toX=2*clamp(e.clientX/width)-1;
+    pointer.toY=2*clamp((e.clientY+window.scrollY)/height)-1;
   });
-  const centre = () => { pointer.toX=pointer.toY=0; };
+  const centre = () => { pointing=false; pointer.toX=pointer.toY=0; };
   card.addEventListener('pointerleave',centre);
   card.addEventListener('pointercancel',centre);
   card.addEventListener('pointerup',e=>{ if(e.pointerType==='touch') centre(); });
-  document.addEventListener('visibilitychange',animate);
-  reduced.addEventListener('change',animate);
+  function refreshMotion() {
+    centre();
+    syncTilt();
+    animate();
+  }
+  screen.orientation?.addEventListener?.('change', resetTilt);
+  window.addEventListener('orientationchange', resetTilt);
+  document.addEventListener('visibilitychange',refreshMotion);
+  reduced.addEventListener('change',refreshMotion);
   window.addEventListener('resize',resize);
+  syncTilt();
   resize();
 })();
