@@ -159,17 +159,18 @@ export const trainers = [
     ]
   },
   {
-    "name": "Hal Serudin",
-    "image": "/images/trainers/hal_profile_pic.webp",
+    "name": "Anusuya Krishnan",
+    "image": "/images/trainers/anusuya_profile_pic.webp",
     "role": "Associate Consultant / Trainer",
     "paragraphs": [
-      "Hal brings over 35 years of experience in communications across the automotive, luxury, airline, tourism, and defense sectors. A former consultant for Inchcape and Sime Darby, he has worked closely with automotive dealerships across the Asia Pacific region, and consulted for BMW, MINI, and Motorrad brands.",
-      "Most notably, Hal served as a highly experienced member of Rolls-Royce Motor Cars’ global PR team for nearly two decades. He is a specialist in crisis communications and a dedicated mentor, training numerous professionals throughout the region in strategic communications. He has led Royal Brunei Airlines' PR, Customer Relations and Publishing unit; consulted for Singapore's IDA (Infocomms Development Authority); AIA Singapore, Bayer Healthcare, Cerebos Pacific Limited, Lockheed Martin, Life Glow Asia Private Limited, United Airlines."
+      "Anusuya Krishnan is an AI strategist and trainer with over 20 years of experience in business leadership, training and coaching. She teaches teams how to use AI in their daily work, from turning documents into executive reports to automating routine tasks.",
+      "As founder and CEO of Migite Sdn Bhd, Anusuya has worked on digital solutions for Kenanga Investment Bank and LHDN. She has trained teams at Philip Morris Malaysia and UCSI. She has also directed international capacity-building programmes under the ILO and APF Canada.",
+      "“AI only becomes leverage when it is built into the way people work.”"
     ],
     "tags": [
-      "Expert Management",
-      "Rolls-Royce Global PR",
-      "Regional Trainer"
+      "Applied AI, Workflow Design & AI Governance",
+      "HRD Corp Accredited Trainer",
+      "MBA in Entrepreneurship, BSc in Computer Science"
     ]
   },
   {
